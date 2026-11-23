@@ -27,7 +27,7 @@
 
    const SECOES = {
       /* agrupar: true = um cartão por apartamento, em ordem (ver prioridadeApartamentos em dados.js) */
-      entregas:        { agrupar: true, morador: true, entregar: true, titulo: tituloMorador, detalhes: detalhesMorador,
+      entregas:        { agrupar: true, morador: true, entregar: true, comFoto: true, titulo: tituloMorador, detalhes: detalhesMorador,
                          tituloItem: tituloItem, detalhesItem: detalhesItem },
       entregues:       { agrupar: true, desfazer: true, avisoRetirada: true, titulo: tituloMorador, detalhes: detalhesEntregue,
                          tituloItem: tituloItem, detalhesItem: function (r) { return detalhesItem(r).concat([retiradaLinha(r)]); } },
@@ -161,6 +161,7 @@
       const cfg = SECOES[secao];
       const li = document.createElement("li");
       li.className = "registro";
+      li.dataset.id = r.id;
 
       const corpo = document.createElement("div");
       corpo.className = "registro__corpo";
@@ -189,8 +190,17 @@
 
       const acoes = document.createElement("div");
       acoes.className = "registro__acoes";
+      let caixaEnvio = null;
       if (cfg.morador) {
-         acoes.appendChild(botao("WhatsApp", "btn--sucesso", function () { enviar(secao, r); }));
+         if (cfg.comFoto) {
+            caixaEnvio = criarCaixaEnvio(r);
+            li._caixaEnvio = caixaEnvio;
+            acoes.appendChild(botao("WhatsApp", "btn--sucesso", function () {
+               caixaEnvio.hidden = !caixaEnvio.hidden;
+            }));
+         } else {
+            acoes.appendChild(botao("WhatsApp", "btn--sucesso", function () { enviar(secao, r); }));
+         }
       }
       let caixaRetirada = null;
       if (cfg.entregar) {
@@ -222,6 +232,7 @@
 
       li.append(corpo, acoes);
       if (caixaRetirada) li.appendChild(caixaRetirada);
+      if (caixaEnvio) li.appendChild(caixaEnvio);
       return li;
    }
 
@@ -304,6 +315,117 @@
          botao("Cancelar", "btn--secundario", function () { entrada.value = ""; caixa.hidden = true; })
       );
       return caixa;
+   }
+
+   /* ---------- Enviar entrega: só mensagem ou mensagem + foto do item ---------- */
+   function criarCaixaEnvio(r) {
+      const caixa = document.createElement("div");
+      caixa.className = "envio";
+      caixa.hidden = true;
+
+      const destino = document.createElement("p");
+      destino.className = "envio__destino";
+      destino.textContent = "Enviar para: " + r.nome + " · Apto " + r.apto;
+
+      const dica = document.createElement("p");
+      dica.className = "dica";
+      dica.textContent = Foto.ehCelular()
+         ? "No celular: escolha o WhatsApp e, depois, o contato do morador acima."
+         : "No computador: o WhatsApp abre na conversa do morador e a foto é baixada para você anexar.";
+
+      const entrada = document.createElement("input");
+      entrada.type = "file";
+      entrada.accept = "image/*";
+      entrada.setAttribute("capture", "environment");
+      entrada.hidden = true;
+
+      const miniatura = document.createElement("img");
+      miniatura.className = "envio__miniatura";
+      miniatura.alt = "Foto da entrega";
+      miniatura.hidden = true;
+
+      let foto = null, urlFoto = null;
+
+      function descartarFoto() {
+         if (urlFoto) URL.revokeObjectURL(urlFoto);
+         foto = null; urlFoto = null;
+         miniatura.hidden = true;
+         miniatura.removeAttribute("src");
+         btnEnviarFoto.disabled = true;
+         btnFoto.textContent = semCamera ? "Escolher foto" : "Tirar foto";
+      }
+      function fechar() { descartarFoto(); caixa.hidden = true; }
+
+      function usarFoto(blob) {
+         if (urlFoto) URL.revokeObjectURL(urlFoto);
+         foto = blob;
+         urlFoto = URL.createObjectURL(blob);
+         miniatura.src = urlFoto;
+         miniatura.hidden = false;
+         btnEnviarFoto.disabled = false;
+         btnFoto.textContent = "Tirar outra foto";
+      }
+
+      /* Abre a câmera. Se não for possível (sem https, permissão negada...),
+         o botão passa a abrir a seleção de arquivo. */
+      let semCamera = false;
+      const btnFoto = botao("Tirar foto", "btn--principal", function () {
+         if (semCamera || !Foto.temCamera()) { entrada.click(); return; }
+         btnFoto.disabled = true;
+         Foto.tirar().then(usarFoto).catch(function (e) {
+            if (e && e.message === "cancelado") return;
+            semCamera = true;
+            btnFoto.textContent = "Escolher foto";
+            avisar("Não foi possível abrir a câmera. Toque de novo para escolher uma foto.");
+         }).then(function () { btnFoto.disabled = false; });
+      });
+      const btnEnviarFoto = botao("Enviar com foto", "btn--sucesso", function () {
+         if (!foto) return;
+         btnEnviarFoto.disabled = true;
+         Foto.enviar(
+            foto,
+            Documentos.nomeArquivo("entrega-apto-" + r.apto),
+            Whats.mensagemEntrega(r, operador),
+            r.telefone
+         ).then(function (res) {
+            if (res === "compartilhado") avisar("Foto compartilhada. Confira se escolheu o contato certo.");
+            else if (res === "baixado") avisar("Foto baixada. Anexe-a na conversa do WhatsApp.");
+            if (res === "cancelado") btnEnviarFoto.disabled = false; else fechar();
+         });
+      });
+      btnEnviarFoto.disabled = true;
+      const btnSo = botao("Só mensagem", "btn--secundario", function () {
+         enviar("entregas", r);
+         fechar();
+      });
+      const btnCancelar = botao("Cancelar", "btn--secundario", fechar);
+
+      entrada.addEventListener("change", function () {
+         const arquivo = entrada.files && entrada.files[0];
+         if (!arquivo) return;
+         btnFoto.disabled = true;
+         btnFoto.textContent = "Preparando...";
+         Foto.preparar(arquivo).then(usarFoto).catch(function () {
+            btnFoto.textContent = foto ? "Tirar outra foto" : "Tirar foto";
+            avisar("Não foi possível ler a foto. Tente de novo.");
+         }).then(function () {
+            btnFoto.disabled = false;
+            entrada.value = "";
+         });
+      });
+
+      caixa.append(destino, dica, btnFoto, entrada, miniatura, btnEnviarFoto, btnSo, btnCancelar);
+      return caixa;
+   }
+
+   /* Abre a caixa de envio do registro recém-criado ("Registrar e enviar via WhatsApp") */
+   function abrirEnvio(secao, id) {
+      const li = Array.from($("lista-" + secao).querySelectorAll(".registro")).find(function (el) {
+         return el.dataset.id === String(id);
+      });
+      if (!li || !li._caixaEnvio) return;
+      li._caixaEnvio.hidden = false;
+      li.scrollIntoView({ behavior: "smooth", block: "center" });
    }
 
    function entregarItem(r, nome, avisarMorador) {
@@ -467,6 +589,8 @@
                if (modo === "pdf") enviarPdfOcorrencia(registro); else enviarOcorrenciaMorador(registro);
             } else if (secao === "prestadores") {
                enviarPrestador(registro);
+            } else if (SECOES[secao].comFoto) {
+               abrirEnvio(secao, registro.id);
             } else if (SECOES[secao].morador) {
                enviar(secao, registro);
             }

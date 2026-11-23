@@ -430,3 +430,50 @@ body.pagina-plantao { padding-bottom: 90px; }
 .registro label { color: var(--cor-texto-secundario); }
 .registro .retirada { border-top-color: var(--cor-primaria); }
 .registro input { background-color: #FFFFFF; color: var(--cor-texto-principal); border-color: var(--cor-borda); }
+
+/* Envio da entrega: só mensagem ou mensagem + foto */
+.envio {
+   flex-basis: 100%;
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 8px;
+   padding-top: 10px;
+   border-top: 1px dashed var(--cor-sucesso);
+}
+.envio[hidden] { display: none; }
+.envio__destino { flex-basis: 100%; font-weight: 600; color: var(--cor-primaria-escura); }
+.envio .dica { flex-basis: 100%; }
+.envio__miniatura {
+   max-width: 160px;
+   max-height: 120px;
+   object-fit: cover;
+   border: 1px solid var(--cor-borda);
+   border-radius: 4px;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Câmera em tela cheia (foto da entrega) */
+.camera {
+   position: fixed;
+   inset: 0;
+   z-index: 100;
+   display: flex;
+   flex-direction: column;
+   background-color: #000000;
+}
+.camera__video {
+   flex: 1;
+   min-height: 0;
+   width: 100%;
+   object-fit: contain;
+   background-color: #000000;
+}
+.camera__acoes {
+   display: flex;
+   justify-content: center;
+   gap: 12px;
+   padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+   background-color: #0B1626;
+}
+.camera__acoes .btn { flex: 1 1 140px; max-width: 240px; }
