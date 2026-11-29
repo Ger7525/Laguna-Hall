@@ -75,7 +75,7 @@ const DADOS = {
       { apto: "102", nome: "Mauriceia", telefone: "5581988835827" },
       { apto: "102", nome: "Artur", telefone: "5581986216540" },
       { apto: "103", nome: "Silvio", telefone: "5581983001991" },
-      { apto: "103", nome: "Evanisse (Nice)", telefone: "5581988124715" },
+      { apto: "103", nome: "Evanice (Nice)", telefone: "5581988124715" },
       { apto: "104", nome: "José Armando", telefone: "5581991044523" },
       { apto: "104", nome: "Ana Cláudia", telefone: "5581973029325" },
       { apto: "201", nome: "Sebastiana", telefone: "5581992336350" },

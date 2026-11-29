@@ -407,12 +407,13 @@ body.pagina-plantao { padding-bottom: 90px; }
    .campo--largo { grid-column: 1 / -1; }
    .grade { grid-template-columns: repeat(2, 1fr); }
    .cartao--largo { grid-column: 1 / -1; }
-   .conteiner { padding: 20px 24px; }
+   .conteiner { max-width: 1000px; padding: 20px 24px; }
 }
 
 @media (min-width: 992px) {
    .campos { grid-template-columns: repeat(4, 1fr); }
    .conteiner > .cartao .campos { grid-template-columns: repeat(3, 1fr); }
+   .grade > .cartao:not(.cartao--largo) .campos { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -431,7 +432,7 @@ body.pagina-plantao { padding-bottom: 90px; }
 .registro .retirada { border-top-color: var(--cor-primaria); }
 .registro input { background-color: #FFFFFF; color: var(--cor-texto-principal); border-color: var(--cor-borda); }
 
-/* Envio da entrega: só mensagem ou mensagem + foto */
+/* ---------- Envio da entrega: só mensagem ou mensagem + foto ---------- */
 .envio {
    flex-basis: 100%;
    display: flex;
@@ -453,7 +454,7 @@ body.pagina-plantao { padding-bottom: 90px; }
 }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Câmera em tela cheia (foto da entrega) */
+/* ---------- Câmera em tela cheia (foto da entrega) ---------- */
 .camera {
    position: fixed;
    inset: 0;
@@ -477,3 +478,257 @@ body.pagina-plantao { padding-bottom: 90px; }
    background-color: #0B1626;
 }
 .camera__acoes .btn { flex: 1 1 140px; max-width: 240px; }
+
+/* ---------- Botão de tema (criado por js/tema.js) ---------- */
+.operador__acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.btn-tema {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   font: inherit;
+   font-family: var(--fonte-menu);
+   font-size: 0.82rem;
+   font-weight: 600;
+   color: var(--cor-texto-principal);
+   background-color: var(--botao-secundario);
+   border: 1px solid var(--cor-borda);
+   border-radius: var(--raio-pequeno);
+   padding: 9px 14px;
+   cursor: pointer;
+   transition: var(--transicao);
+}
+.btn-tema:hover { background-color: var(--botao-secundario-hover); }
+.btn-tema:focus-visible { outline: 2px solid var(--cor-borda-ativa); outline-offset: 2px; }
+.btn-tema__icone { font-size: 1.05rem; line-height: 1; }
+.btn-tema--fixo {
+   position: fixed;
+   top: calc(12px + env(safe-area-inset-top, 0px));
+   right: 12px;
+   z-index: 30;
+}
+@media (max-width: 480px) {
+   .btn-tema__texto { display: none; }
+   .btn-tema { padding: 9px 12px; }
+}
+
+/* ==========================================================
+   TEMA ESCURO · "SETE REINOS"
+   Ativado por <html data-tema="dark"> (js/tema.js).
+   Ferro e pedra de fundo, ouro Lannister nos detalhes,
+   carmesim Targaryen nos botões principais, verde Tyrell na confirmação.
+   O tema claro (acima) não é alterado.
+   ========================================================== */
+:root[data-tema="dark"] {
+   color-scheme: dark;
+
+   --cor-fundo-principal: #0B0D10;
+   --cor-fundo-secundario: #14181E;      /* cartões */
+   --cor-superficie: #1A2028;            /* grupos e listas */
+   --cor-primaria: #C9A24B;              /* ouro */
+   --cor-primaria-hover: #E0BD6A;
+   --cor-primaria-escura: #E9D6A0;       /* títulos: ouro claro */
+   --cor-sucesso: #5B9A6A;
+   --cor-sucesso-hover: #6DB07C;
+   --cor-texto-principal: #E8E2D2;       /* pergaminho */
+   --cor-texto-secundario: #A8A190;
+   --cor-texto-invertido: #F7F0DE;
+   --cor-borda-sutil: #3B424C;
+
+   --fonte-titulo: 'Cinzel Decorative', 'Cinzel', 'Times New Roman', serif;
+   --fonte-subtitulo: 'Cinzel', 'Times New Roman', serif;
+   --fonte-corpo: 'EB Garamond', Georgia, 'Times New Roman', serif;
+   --fonte-menu: 'Cinzel', 'Times New Roman', serif;
+
+   --cor-campo: #0E1217;
+   --cor-borda-destaque: #5A4A26;        /* bronze */
+   --cor-divisoria: #2B323B;
+
+   --botao-principal: #8E1C25;
+   --botao-principal-hover: #A9242F;
+   --botao-secundario: #2A313A;
+   --botao-secundario-hover: #38414D;
+   --botao-sucesso: #2E6B3F;
+   --botao-sucesso-hover: #3A8250;
+   --botao-perigo: #6F1519;
+   --botao-perigo-hover: #8E1C21;
+
+   --status-erro: #E5767C;
+
+   --brilho-azul: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 32px rgba(0, 0, 0, 0.45);
+   --brilho-verde: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 32px rgba(0, 0, 0, 0.45);
+   --brilho-foco: 0 0 0 3px rgba(201, 162, 75, 0.38);
+
+   --raio-pequeno: 2px;
+   --raio-medio: 3px;
+
+   scrollbar-color: #5A4A26 #0B0D10;
+}
+
+:root[data-tema="dark"] body {
+   font-size: 17px;
+   line-height: 1.55;
+   background-image:
+      radial-gradient(ellipse 90% 55% at 50% -10%, rgba(120, 150, 180, 0.16), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 100% 100%, rgba(142, 28, 37, 0.14), transparent 70%);
+   background-attachment: fixed;
+}
+
+/* Cabeçalho e rodapé */
+:root[data-tema="dark"] .cabecalho h1 {
+   font-weight: 700;
+   letter-spacing: 0.06em;
+   color: var(--cor-primaria-escura);
+   text-shadow: 0 1px 0 #000000, 0 0 18px rgba(201, 162, 75, 0.28);
+}
+:root[data-tema="dark"] .cabecalho h1::after {
+   content: "";
+   display: block;
+   width: min(260px, 70%);
+   height: 1px;
+   margin: 12px auto 0;
+   background: linear-gradient(90deg, transparent, var(--cor-primaria), transparent);
+}
+/* As logos têm versão própria para o tema escuro (js/tema.js troca o arquivo).
+   Até a troca terminar, ficam ocultas para não piscar a versão clara. */
+:root[data-tema="dark"]:not(.logos-prontas) .logo,
+:root[data-tema="dark"]:not(.logos-prontas) .rodape img { visibility: hidden; }
+:root[data-tema="dark"] .logo,
+:root[data-tema="dark"] .rodape img { filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.55)); }
+:root[data-tema="dark"] .logo { filter: drop-shadow(0 0 18px rgba(201, 162, 75, 0.22)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); }
+/* Plano B: se a versão escura não for encontrada, a logo original fica sobre uma placa clara */
+:root[data-tema="dark"] img[data-sem-escuro] {
+   background-color: #ECE4D0;
+   padding: 10px 18px;
+   border: 1px solid var(--cor-primaria);
+   border-radius: var(--raio-medio);
+}
+
+/* Cartões: moldura dupla e título com filetes dourados */
+:root[data-tema="dark"] .cartao {
+   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 140px);
+   border: 1px solid var(--cor-borda-destaque);
+   box-shadow:
+      inset 0 0 0 4px var(--cor-fundo-secundario),
+      inset 0 0 0 5px rgba(201, 162, 75, 0.3),
+      var(--brilho-azul);
+   padding: 24px;
+}
+:root[data-tema="dark"] .cartao h2 {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 14px;
+   text-align: center;
+   text-transform: uppercase;
+   letter-spacing: 0.12em;
+   font-size: 1.2rem;
+   font-weight: 700;
+   color: var(--cor-primaria-escura);
+}
+:root[data-tema="dark"] .cartao h2::before,
+:root[data-tema="dark"] .cartao h2::after {
+   content: "";
+   flex: 1 1 20px;
+   height: 1px;
+}
+:root[data-tema="dark"] .cartao h2::before { background: linear-gradient(90deg, transparent, var(--cor-primaria)); }
+:root[data-tema="dark"] .cartao h2::after  { background: linear-gradient(270deg, transparent, var(--cor-primaria)); }
+
+/* Contador em forma de brasão */
+:root[data-tema="dark"] .contador {
+   font-family: var(--fonte-subtitulo);
+   color: #16110A;
+   background-color: var(--cor-primaria);
+   border-radius: 3px 3px 12px 12px;
+   line-height: 1.5;
+   letter-spacing: 0;
+}
+
+/* Operador */
+:root[data-tema="dark"] .operador {
+   border: 1px solid var(--cor-primaria);
+   border-left-width: 6px;
+   background-image: linear-gradient(90deg, rgba(142, 28, 37, 0.3), transparent 65%);
+   box-shadow:
+      inset 0 0 0 3px var(--cor-fundo-secundario),
+      inset 0 0 0 4px rgba(201, 162, 75, 0.28),
+      var(--brilho-verde);
+}
+:root[data-tema="dark"] .operador__rotulo {
+   font-family: var(--fonte-subtitulo);
+   font-size: 0.72rem;
+   letter-spacing: 0.14em;
+   text-transform: uppercase;
+}
+:root[data-tema="dark"] .operador__nome { color: var(--cor-primaria-escura); letter-spacing: 0.04em; }
+
+/* Campos */
+:root[data-tema="dark"] label,
+:root[data-tema="dark"] .rotulo {
+   font-size: 0.76rem;
+   font-weight: 600;
+   letter-spacing: 0.1em;
+   text-transform: uppercase;
+}
+:root[data-tema="dark"] input,
+:root[data-tema="dark"] select,
+:root[data-tema="dark"] textarea {
+   border: 1px solid var(--cor-borda);
+   padding: 10px 12px;
+}
+:root[data-tema="dark"] input:hover,
+:root[data-tema="dark"] select:hover,
+:root[data-tema="dark"] textarea:hover { border-color: var(--cor-borda-destaque); }
+:root[data-tema="dark"] input[type="date"] { color-scheme: dark; }
+:root[data-tema="dark"] ::placeholder { color: var(--cor-texto-secundario); opacity: 0.7; }
+
+/* Botões */
+:root[data-tema="dark"] .btn,
+:root[data-tema="dark"] .btn-tema {
+   font-size: 0.8rem;
+   font-weight: 700;
+   letter-spacing: 0.09em;
+   text-transform: uppercase;
+   border: 1px solid rgba(201, 162, 75, 0.55);
+   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+:root[data-tema="dark"] .btn--mini { font-size: 0.72rem; }
+:root[data-tema="dark"] .btn:hover,
+:root[data-tema="dark"] .btn-tema:hover {
+   border-color: var(--cor-primaria-hover);
+   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 14px rgba(201, 162, 75, 0.28);
+}
+:root[data-tema="dark"] .btn--secundario,
+:root[data-tema="dark"] .btn-tema { border-color: #4C5560; }
+:root[data-tema="dark"] .btn--perigo { border-color: #A8434A; }
+
+/* Grupos e registros */
+:root[data-tema="dark"] .grupo { border-color: var(--cor-divisoria); border-left-color: var(--cor-primaria); }
+:root[data-tema="dark"] #lista-entregues .grupo { border-left-color: var(--cor-sucesso); }
+:root[data-tema="dark"] .grupo__cabecalho { color: var(--cor-primaria-escura); letter-spacing: 0.06em; }
+:root[data-tema="dark"] .subtitulo-lista { color: var(--cor-primaria-escura); letter-spacing: 0.06em; }
+:root[data-tema="dark"] .registro {
+   background-color: #11151A;
+   color: var(--cor-texto-principal);
+   border-top-color: var(--cor-divisoria);
+   border-right-color: var(--cor-divisoria);
+   border-bottom-color: var(--cor-divisoria);
+}
+:root[data-tema="dark"] .registro__corpo strong { font-family: var(--fonte-subtitulo); letter-spacing: 0.03em; }
+:root[data-tema="dark"] .registro input { background-color: var(--cor-campo); color: var(--cor-texto-principal); border-color: var(--cor-borda); }
+:root[data-tema="dark"] .formulario-avulso { border-color: var(--cor-primaria); }
+:root[data-tema="dark"] .assinatura { border-color: var(--cor-primaria); }   /* o quadro continua branco para a assinatura */
+
+/* Barra fixa e aviso */
+:root[data-tema="dark"] .barra-acoes {
+   background-color: rgba(11, 13, 16, 0.96);
+   border-top: 1px solid var(--cor-primaria);
+   box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.55);
+}
+:root[data-tema="dark"] .aviso {
+   font-family: var(--fonte-subtitulo);
+   letter-spacing: 0.04em;
+   color: var(--cor-primaria-escura);
+   background-color: #1F1A10;
+   border-color: var(--cor-primaria);
+}

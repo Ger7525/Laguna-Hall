@@ -10,7 +10,8 @@ const Whats = (function () {
       Para desligar, use usarEmojis: false em dados.js. */
    const EMOJIS = {
       entrega: "📦", retirada: "✅", correspondencia: "✉️", boleto: "🧾", aviso: "📢",
-      prestador: "🔧", saida: "🚪", ocorrencia: "📝", plantao: "📋"
+      prestador: "🔧", saida: "🚪", ocorrencia: "📝", plantao: "📋",
+      recolher: "📥", observacao: "🗒️"
    };
    function rotulo(tipo, titulo) {
       return (DADOS.usarEmojis !== false && EMOJIS[tipo] ? EMOJIS[tipo] + " " : "") + titulo;
@@ -235,6 +236,33 @@ const Whats = (function () {
       return msg;
    }
 
+   /* ---------- Envio individual de um item das demais seções ----------
+      (a recolher, ocorrências, observações e avisos: vão para o número do relatório) */
+   function mensagemItem(secao, r, operador) {
+      let msg;
+      if (secao === "recolhimentos") {
+         msg = cabecalho(rotulo("recolher", "Entrega a recolher"));
+         msg += bloco("MORADOR", ["Apartamento: " + r.apto, "Nome: " + r.nome]);
+         msg += bloco("DETALHES", [
+            "Tipo: " + r.tipo,
+            "Quantidade: " + quantidade(r.qtd, UN_ENTREGA),
+            r.descricao ? "Descrição: " + r.descricao : ""
+         ]);
+      } else if (secao === "ocorrencias") {
+         msg = cabecalho(rotulo("ocorrencia", "Ocorrência"));
+         msg += bloco("OCORRÊNCIA", ["Tipo: " + r.tipo, r.descricao]);
+      } else if (secao === "observacoes") {
+         msg = cabecalho(rotulo("observacao", "Observação"));
+         msg += bloco("OBSERVAÇÃO", [r.titulo, r.descricao]);
+      } else {
+         msg = cabecalho(rotulo("aviso", "Aviso"));
+         msg += bloco("AVISO", ["Assunto: " + r.assunto, "Para: " + r.destino, r.descricao]);
+      }
+      msg += blocoRegistro(r, operador);
+      msg += rodape("Enviado pela portaria. " + despedida());
+      return msg;
+   }
+
    /* ---------- Ordem e agrupamento por apartamento ---------- */
    function posicaoPrioridade(apto) {
       return (DADOS.prioridadeApartamentos || []).map(String).indexOf(String(apto));
@@ -349,6 +377,7 @@ const Whats = (function () {
    return {
       abrir, cabe, formatarData, nomePorteiro, agruparPorApto, estruturaPlantao,
       mensagemEntrega, mensagemRetirada, mensagemCorrespondencia, mensagemPrestador,
-      mensagemPrestadorSaida, mensagemOcorrenciaMorador, mensagemPlantao
+      mensagemPrestadorSaida, mensagemOcorrenciaMorador, mensagemPlantao,
+      mensagemItem
    };
 })();

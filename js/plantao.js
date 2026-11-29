@@ -33,8 +33,8 @@
                          tituloItem: tituloItem, detalhesItem: function (r) { return detalhesItem(r).concat([retiradaLinha(r)]); } },
       correspondencias:{ agrupar: true, morador: true, titulo: tituloMorador, detalhes: detalhesMorador,
                          tituloItem: tituloItem, detalhesItem: detalhesItem },
-      /* Sem "morador: true" = sem botão de WhatsApp */
-      recolhimentos:   { agrupar: true, titulo: tituloMorador, detalhes: detalhesMorador,
+      /* itemWhats = botão de WhatsApp do item (vai para o número do relatório) */
+      recolhimentos:   { agrupar: true, itemWhats: true, titulo: tituloMorador, detalhes: detalhesMorador,
                          tituloItem: tituloItem, detalhesItem: detalhesItem },
       ocorrenciasMoradores: {
          agrupar: true,
@@ -45,10 +45,12 @@
          detalhesItem: function (r) { return [r.descricao]; }
       },
       ocorrencias: {
+         itemWhats: true,
          titulo: function (r) { return r.tipo; },
          detalhes: function (r) { return [r.descricao]; }
       },
       observacoes: {
+         itemWhats: true,
          titulo: function (r) { return r.titulo; },
          detalhes: function (r) { return [r.descricao]; }
       },
@@ -62,6 +64,7 @@
          }
       },
       avisos: {
+         itemWhats: true,
          titulo: function (r) { return r.assunto; },
          detalhes: function (r) { return ["Para: " + r.destino, r.descricao]; }
       }
@@ -227,6 +230,9 @@
       if (cfg.documento) {
          acoes.appendChild(botao("WhatsApp", "btn--sucesso", function () { enviarOcorrenciaMorador(r); }));
          acoes.appendChild(botao("PDF", "btn--principal", function () { enviarPdfOcorrencia(r); }));
+      }
+      if (cfg.itemWhats) {
+         acoes.appendChild(botao("WhatsApp", "btn--sucesso", function () { enviarItem(secao, r); }));
       }
       acoes.appendChild(botao("Remover", "btn--perigo", function () { remover(secao, r.id); }));
 
@@ -426,6 +432,10 @@
       if (!li || !li._caixaEnvio) return;
       li._caixaEnvio.hidden = false;
       li.scrollIntoView({ behavior: "smooth", block: "center" });
+   }
+
+   function enviarItem(secao, r) {
+      Whats.abrir(DADOS.whatsappRelatorio, Whats.mensagemItem(secao, r, operador));
    }
 
    function entregarItem(r, nome, avisarMorador) {
