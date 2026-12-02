@@ -122,7 +122,7 @@ const DADOS = {
       { apto: "704", nome: "José Henrique", telefone: "5581987582555" },
       { apto: "801", nome: "Antonio", telefone: "5581999763416" },
       { apto: "801", nome: "Dadiane", telefone: "5581987737326" },
-      { apto: "801", nome: "Darliane (Ananda)", telefone: "5581997029579" },
+      { apto: "801", nome: "Darlyane Annanda", telefone: "5581997029579" },
       { apto: "802", nome: "Edvaldo", telefone: "558199386681" },  // CONFERIR: telefone com 10 dígitos
       { apto: "803", nome: "Bruno", telefone: "5581992184733" },
       { apto: "803", nome: "Flávia", telefone: "5581992741443" },
